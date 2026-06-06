@@ -1,0 +1,228 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: auth\login.spec.js >> Authentication Tests >> TC010: Should handle login with user role and teacher option
+- Location: tests\auth\login.spec.js:156:3
+
+# Error details
+
+```
+TimeoutError: locator.fill: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('input[type="password"]')
+    - locator resolved to <input id="password" type="password" name="password" class="form-control"/>
+    - fill("Learning@830$3mK2")
+  - attempting fill action
+    - waiting for element to be visible, enabled and editable
+
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - link "Free Access to InterviewQues/ResumeAssistance/Material" [ref=e3] [cursor=pointer]:
+      - /url: https://rahulshettyacademy.com/documents-request
+    - link "Get Shortlisted by Recruiters - Take QA Skill Assessments on TechSmartHire" [ref=e4] [cursor=pointer]:
+      - /url: https://techsmarthire.com/
+  - generic [ref=e5]:
+    - heading [level=3] [ref=e6]:
+      - img [ref=e8]
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - generic [ref=e16]: "Username:"
+        - textbox "Username:" [ref=e17]: rahulshettyacademy
+      - generic [ref=e18]:
+        - generic [ref=e19]: "Password:"
+        - textbox "Password:" [active] [ref=e20]: Learning@830$3mK2
+      - generic [ref=e22]:
+        - generic [ref=e23] [cursor=pointer]:
+          - text: Admin
+          - radio "Admin" [checked] [ref=e24]
+        - generic [ref=e26] [cursor=pointer]:
+          - text: User
+          - radio "User" [ref=e27]
+      - combobox [ref=e30]:
+        - option "Student" [selected]
+        - option "Teacher"
+        - option "Consultant"
+      - generic [ref=e31]:
+        - generic [ref=e32]:
+          - checkbox "I Agree to the terms and conditions" [ref=e34]
+          - generic [ref=e35]:
+            - text: I Agree to the
+            - link "terms and conditions" [ref=e36] [cursor=pointer]:
+              - /url: "#"
+        - button "Sign In" [ref=e37] [cursor=pointer]
+      - paragraph [ref=e39]:
+        - text: (username is
+        - generic [ref=e40]: rahulshettyacademy
+        - text: and Password is
+        - generic [ref=e41]: Learning@830$3mK2
+        - text: )
+```
+
+# Test source
+
+```ts
+  1   | /**
+  2   |  * Login Page Object Model
+  3   |  * Handles all login page interactions for:
+  4   |  * https://rahulshettyacademy.com/loginpagePractise/
+  5   |  */
+  6   | 
+  7   | const BasePage = require('./base.page');
+  8   | const { SELECTORS, STUDENT_OPTIONS } = require('../config/constants');
+  9   | const { getEnvironment } = require('../config/environments');
+  10  | 
+  11  | class LoginPage extends BasePage {
+  12  |   /**
+  13  |    * Constructor
+  14  |    * @param {Page} page - Playwright page object
+  15  |    */
+  16  |   constructor(page) {
+  17  |     super(page);
+  18  |     this.pageUrl = `${getEnvironment().baseURL}/loginpagePractise/`;
+  19  | 
+  20  |     // Locators
+  21  |     this.usernameInput = page.locator('input[name="username"]');
+  22  |     this.passwordInput = page.locator('input[type="password"]');
+  23  |     this.signInButton = page.locator('#signInBtn');
+  24  |     this.adminRadio = page.locator('#adminUser');
+  25  |     this.userRadio = page.locator('#userOption');
+  26  |     this.studentDropdown = page.locator('select.form-control');
+  27  |     this.termsCheckbox = page.locator('#terms');
+  28  |     this.errorMessage = page.locator('.alert-danger');
+  29  |     this.successMessage = page.locator('.alert-success');
+  30  |   }
+  31  | 
+  32  |   /**
+  33  |    * Navigate to login page
+  34  |    */
+  35  |   async navigateToLoginPage() {
+  36  |     await this.goto(this.pageUrl);
+  37  |     await this.waitForElement(SELECTORS.LOGIN.USERNAME_INPUT, 'visible');
+  38  |   }
+  39  | 
+  40  |   /**
+  41  |    * Fill username
+  42  |    * @param {string} username - Username to enter
+  43  |    */
+  44  |   async fillUsername(username) {
+  45  |     await this.usernameInput.fill(username);
+  46  |   }
+  47  | 
+  48  |   /**
+  49  |    * Fill password
+  50  |    * @param {string} password - Password to enter
+  51  |    */
+  52  |   async fillPassword(password) {
+> 53  |     await this.passwordInput.fill(password);
+      |                              ^ TimeoutError: locator.fill: Timeout 5000ms exceeded.
+  54  |   }
+  55  | 
+  56  |   /**
+  57  |    * Select user role
+  58  |    * @param {string} role - 'Admin' or 'User'
+  59  |    */
+  60  |   async selectUserRole(role) {
+  61  |     if (role === 'Admin') {
+  62  |       await this.adminRadio.check();
+  63  |     } else if (role === 'User') {
+  64  |       await this.userRadio.check();
+  65  |     }
+  66  |   }
+  67  | 
+  68  |   /**
+  69  |    * Select student option from dropdown
+  70  |    * @param {string} option - Student option to select
+  71  |    */
+  72  |   async selectStudentOption(option) {
+  73  |     await this.studentDropdown.selectOption(option);
+  74  |   }
+  75  | 
+  76  |   /**
+  77  |    * Accept terms and conditions
+  78  |    */
+  79  |   async acceptTermsAndConditions() {
+  80  |     await this.termsCheckbox.check();
+  81  |   }
+  82  | 
+  83  |   /**
+  84  |    * Click Sign In button
+  85  |    */
+  86  |   async clickSignIn() {
+  87  |     await this.signInButton.click();
+  88  |   }
+  89  | 
+  90  |   /**
+  91  |    * Perform complete login flow
+  92  |    * @param {string} username - Username
+  93  |    * @param {string} password - Password
+  94  |    * @param {string} role - User role (Admin/User)
+  95  |    * @param {string} studentOption - Student option
+  96  |    */
+  97  |   async login(username, password, role = 'Admin', studentOption = STUDENT_OPTIONS.STUDENT) {
+  98  |     await this.fillUsername(username);
+  99  |     await this.fillPassword(password);
+  100 |     await this.selectUserRole(role);
+  101 |     await this.selectStudentOption(studentOption);
+  102 |     await this.acceptTermsAndConditions();
+  103 |     await this.clickSignIn();
+  104 |   }
+  105 | 
+  106 |   /**
+  107 |    * Get error message text
+  108 |    * @returns {Promise<string>}
+  109 |    */
+  110 |   async getErrorMessage() {
+  111 |     await this.errorMessage.waitFor({ state: 'visible', timeout: 10000 });
+  112 |     return await this.errorMessage.textContent();
+  113 |   }
+  114 | 
+  115 |   /**
+  116 |    * Check if error message is visible
+  117 |    * @returns {Promise<boolean>}
+  118 |    */
+  119 |   async isErrorMessageVisible() {
+  120 |     return await this.errorMessage.isVisible();
+  121 |   }
+  122 | 
+  123 |   /**
+  124 |    * Get success message text
+  125 |    * @returns {Promise<string>}
+  126 |    */
+  127 |   async getSuccessMessage() {
+  128 |     await this.successMessage.waitFor({ state: 'visible', timeout: 10000 });
+  129 |     return await this.successMessage.textContent();
+  130 |   }
+  131 | 
+  132 |   /**
+  133 |    * Check if sign in button is enabled
+  134 |    * @returns {Promise<boolean>}
+  135 |    */
+  136 |   async isSignInButtonEnabled() {
+  137 |     return await this.signInButton.isEnabled();
+  138 |   }
+  139 | 
+  140 |   /**
+  141 |    * Check if username field is visible
+  142 |    * @returns {Promise<boolean>}
+  143 |    */
+  144 |   async isLoginFormVisible() {
+  145 |     return await this.usernameInput.isVisible();
+  146 |   }
+  147 | 
+  148 |   /**
+  149 |    * Clear all form fields
+  150 |    */
+  151 |   async clearForm() {
+  152 |     await this.usernameInput.clear();
+  153 |     await this.passwordInput.clear();
+```

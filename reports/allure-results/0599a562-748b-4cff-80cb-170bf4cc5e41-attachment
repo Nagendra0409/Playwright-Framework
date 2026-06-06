@@ -1,0 +1,75 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: auth\simple.spec.js >> Simple Login Tests >> should navigate to login page
+- Location: tests\auth\simple.spec.js:10:3
+
+# Error details
+
+```
+Test timeout of 30000ms exceeded.
+```
+
+```
+TimeoutError: page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://rahulshettyacademy.com/loginpagePractise/", waiting until "load"
+
+```
+
+# Test source
+
+```ts
+  1  | /**
+  2  |  * Simple Login Test
+  3  |  * Basic test without custom fixtures to verify framework
+  4  |  */
+  5  | 
+  6  | const { test, expect } = require('@playwright/test');
+  7  | const LoginPage = require('../../pages/LoginPage');
+  8  | 
+  9  | test.describe('Simple Login Tests', () => {
+  10 |   test('should navigate to login page', async ({ page }) => {
+  11 |     // Navigate directly
+> 12 |     await page.goto('https://rahulshettyacademy.com/loginpagePractise/');
+     |                ^ TimeoutError: page.goto: Timeout 30000ms exceeded.
+  13 |     
+  14 |     // Verify page loaded
+  15 |     const title = await page.title();
+  16 |     expect(title).toContain('LoginPage');
+  17 |   });
+  18 | 
+  19 |   test('should find username input', async ({ page }) => {
+  20 |     // Navigate to login page
+  21 |     await page.goto('https://rahulshettyacademy.com/loginpagePractise/');
+  22 |     
+  23 |     // Verify username input exists
+  24 |     const usernameInput = page.locator('input[name="username"]');
+  25 |     await expect(usernameInput).toBeVisible();
+  26 |   });
+  27 | 
+  28 |   test('should fill and verify form fields', async ({ page }) => {
+  29 |     // Navigate
+  30 |     await page.goto('https://rahulshettyacademy.com/loginpagePractise/');
+  31 |     
+  32 |     // Fill username
+  33 |     await page.fill('input[name="username"]', 'testuser');
+  34 |     
+  35 |     // Fill password
+  36 |     await page.fill('input[type="password"]', 'testpass');
+  37 |     
+  38 |     // Verify filled values
+  39 |     const username = await page.inputValue('input[name="username"]');
+  40 |     const password = await page.inputValue('input[type="password"]');
+  41 |     
+  42 |     expect(username).toBe('testuser');
+  43 |     expect(password).toBe('testpass');
+  44 |   });
+  45 | });
+  46 | 
+```

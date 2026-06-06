@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  playwright-tests:
+    build: .
+    container_name: playwright-automation
+    environment:
+      - BASE_URL=https://rahulshettyacademy.com
+      - TEST_USERNAME=rahulshettyacademy
+      - TEST_PASSWORD=Learning@830$3mK2
+      - ENVIRONMENT=dev
+      - CI=true
+    volumes:
+      - ./reports:/app/reports
+      - ./test-results:/app/test-results
+      - ./playwright-report:/app/playwright-report
+    working_dir: /app
+    command: npm test
+    # Enable for debugging
+    # stdin_open: true
+    # tty: true
+    # command: /bin/bash
+
+  # Optional: Allure Report Server
+  allure-ui:
+    image: frankescobar/allure-docker-service:latest
+    container_name: allure-report
+    ports:
+      - "4040:4040"
+      - "4050:4050"
+    volumes:
+      - ./reports/allure-results:/app/allure-results
+      - ./reports/allure-report:/app/default-reports
+    environment:
+      - CHECK_RESULTS_EVERY_SECONDS=5
+      - KEEP_HISTORY=1
+    depends_on:
+      - playwright-tests

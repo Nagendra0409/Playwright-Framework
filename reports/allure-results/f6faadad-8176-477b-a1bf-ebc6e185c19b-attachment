@@ -1,0 +1,259 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: auth\login.spec.js >> Authentication Tests >> TC008: Should clear form fields
+- Location: tests\auth\login.spec.js:125:3
+
+# Error details
+
+```
+Test timeout of 30000ms exceeded while running "beforeEach" hook.
+```
+
+```
+TimeoutError: page.waitForSelector: Timeout 15000ms exceeded.
+Call log:
+  - waiting for locator('input[name="username"]') to be visible
+    - locator resolved to visible <input type="text" id="username" name="username" class="form-control"/>
+
+```
+
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - link "Free Access to InterviewQues/ResumeAssistance/Material" [ref=e3] [cursor=pointer]:
+      - /url: https://rahulshettyacademy.com/documents-request
+    - link "Get Shortlisted by Recruiters - Take QA Skill Assessments on TechSmartHire" [ref=e4] [cursor=pointer]:
+      - /url: https://techsmarthire.com/
+  - generic [ref=e5]:
+    - heading [level=3] [ref=e6]:
+      - img [ref=e8]
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - generic [ref=e16]: "Username:"
+        - textbox "Username:" [ref=e17]
+      - generic [ref=e18]:
+        - generic [ref=e19]: "Password:"
+        - textbox "Password:" [ref=e20]
+      - generic [ref=e22]:
+        - generic [ref=e23] [cursor=pointer]:
+          - text: Admin
+          - radio "Admin" [checked] [ref=e24]
+        - generic [ref=e26] [cursor=pointer]:
+          - text: User
+          - radio "User" [ref=e27]
+      - combobox [ref=e30]:
+        - option "Student" [selected]
+        - option "Teacher"
+        - option "Consultant"
+      - generic [ref=e31]:
+        - generic [ref=e32]:
+          - checkbox "I Agree to the terms and conditions" [ref=e34]
+          - generic [ref=e35]:
+            - text: I Agree to the
+            - link "terms and conditions" [ref=e36] [cursor=pointer]:
+              - /url: "#"
+        - button "Sign In" [ref=e37] [cursor=pointer]
+      - paragraph [ref=e39]:
+        - text: (username is
+        - generic [ref=e40]: rahulshettyacademy
+        - text: and Password is
+        - generic [ref=e41]: Learning@830$3mK2
+        - text: )
+```
+
+# Test source
+
+```ts
+  1   | /**
+  2   |  * Base Page Object Model
+  3   |  * Foundation class for all page objects
+  4   |  * Provides common methods and utilities
+  5   |  */
+  6   | 
+  7   | const { expect } = require('@playwright/test');
+  8   | const { TIMEOUT } = require('../config/constants');
+  9   | 
+  10  | class BasePage {
+  11  |   /**
+  12  |    * Constructor
+  13  |    * @param {Page} page - Playwright page object
+  14  |    */
+  15  |   constructor(page) {
+  16  |     this.page = page;
+  17  |     this.timeout = TIMEOUT.MEDIUM;
+  18  |   }
+  19  | 
+  20  |   /**
+  21  |    * Navigate to a specific URL
+  22  |    * @param {string} path - URL path
+  23  |    */
+  24  |   async goto(path) {
+  25  |     await this.page.goto(path, { waitUntil: 'networkidle' });
+  26  |   }
+  27  | 
+  28  |   /**
+  29  |    * Click on element
+  30  |    * @param {string} selector - CSS selector
+  31  |    */
+  32  |   async click(selector) {
+  33  |     await this.page.click(selector, { timeout: this.timeout });
+  34  |   }
+  35  | 
+  36  |   /**
+  37  |    * Fill input field
+  38  |    * @param {string} selector - CSS selector
+  39  |    * @param {string} value - Value to fill
+  40  |    */
+  41  |   async fill(selector, value) {
+  42  |     await this.page.fill(selector, value, { timeout: this.timeout });
+  43  |   }
+  44  | 
+  45  |   /**
+  46  |    * Get text content
+  47  |    * @param {string} selector - CSS selector
+  48  |    */
+  49  |   async getText(selector) {
+  50  |     return await this.page.textContent(selector);
+  51  |   }
+  52  | 
+  53  |   /**
+  54  |    * Check if element is visible
+  55  |    * @param {string} selector - CSS selector
+  56  |    */
+  57  |   async isVisible(selector) {
+  58  |     try {
+  59  |       return await this.page.isVisible(selector, { timeout: 5000 });
+  60  |     } catch {
+  61  |       return false;
+  62  |     }
+  63  |   }
+  64  | 
+  65  |   /**
+  66  |    * Check if element is enabled
+  67  |    * @param {string} selector - CSS selector
+  68  |    */
+  69  |   async isEnabled(selector) {
+  70  |     try {
+  71  |       return await this.page.isEnabled(selector, { timeout: 5000 });
+  72  |     } catch {
+  73  |       return false;
+  74  |     }
+  75  |   }
+  76  | 
+  77  |   /**
+  78  |    * Wait for element
+  79  |    * @param {string} selector - CSS selector
+  80  |    * @param {string} state - 'visible' or 'hidden'
+  81  |    */
+  82  |   async waitForElement(selector, state = 'visible') {
+> 83  |     await this.page.waitForSelector(selector, { state, timeout: this.timeout });
+      |                     ^ TimeoutError: page.waitForSelector: Timeout 15000ms exceeded.
+  84  |   }
+  85  | 
+  86  |   /**
+  87  |    * Select option from dropdown
+  88  |    * @param {string} selector - CSS selector
+  89  |    * @param {string} value - Value to select
+  90  |    */
+  91  |   async selectOption(selector, value) {
+  92  |     await this.page.selectOption(selector, value);
+  93  |   }
+  94  | 
+  95  |   /**
+  96  |    * Get element count
+  97  |    * @param {string} selector - CSS selector
+  98  |    */
+  99  |   async getElementCount(selector) {
+  100 |     return await this.page.locator(selector).count();
+  101 |   }
+  102 | 
+  103 |   /**
+  104 |    * Check checkbox
+  105 |    * @param {string} selector - CSS selector
+  106 |    */
+  107 |   async checkCheckbox(selector) {
+  108 |     await this.page.check(selector);
+  109 |   }
+  110 | 
+  111 |   /**
+  112 |    * Uncheck checkbox
+  113 |    * @param {string} selector - CSS selector
+  114 |    */
+  115 |   async uncheckCheckbox(selector) {
+  116 |     await this.page.uncheck(selector);
+  117 |   }
+  118 | 
+  119 |   /**
+  120 |    * Get input value
+  121 |    * @param {string} selector - CSS selector
+  122 |    */
+  123 |   async getInputValue(selector) {
+  124 |     return await this.page.inputValue(selector);
+  125 |   }
+  126 | 
+  127 |   /**
+  128 |    * Take screenshot
+  129 |    * @param {string} name - Screenshot name
+  130 |    */
+  131 |   async takeScreenshot(name) {
+  132 |     await this.page.screenshot({ path: `./reports/screenshots/${name}.png` });
+  133 |   }
+  134 | 
+  135 |   /**
+  136 |    * Wait for navigation
+  137 |    * @param {Function} action - Action that triggers navigation
+  138 |    */
+  139 |   async waitForNavigation(action) {
+  140 |     await Promise.all([this.page.waitForNavigation(), action()]);
+  141 |   }
+  142 | 
+  143 |   /**
+  144 |    * Handle alert dialog
+  145 |    * @param {string} action - 'accept' or 'dismiss'
+  146 |    */
+  147 |   async handleAlert(action = 'accept') {
+  148 |     this.page.on('dialog', async dialog => {
+  149 |       if (action === 'accept') {
+  150 |         await dialog.accept();
+  151 |       } else {
+  152 |         await dialog.dismiss();
+  153 |       }
+  154 |     });
+  155 |   }
+  156 | 
+  157 |   /**
+  158 |    * Get page title
+  159 |    */
+  160 |   async getPageTitle() {
+  161 |     return await this.page.title();
+  162 |   }
+  163 | 
+  164 |   /**
+  165 |    * Get current URL
+  166 |    */
+  167 |   async getCurrentURL() {
+  168 |     return this.page.url();
+  169 |   }
+  170 | 
+  171 |   /**
+  172 |    * Reload page
+  173 |    */
+  174 |   async reloadPage() {
+  175 |     await this.page.reload();
+  176 |   }
+  177 | 
+  178 |   /**
+  179 |    * Close page
+  180 |    */
+  181 |   async closePage() {
+  182 |     await this.page.close();
+  183 |   }
+```

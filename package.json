@@ -1,0 +1,36 @@
+{
+  "name": "mcp-playwright-project",
+  "version": "1.0.0",
+  "description": "Enterprise-grade Playwright Test Automation Framework with Page Object Model, Allure Reporting, and Email Integration",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:mobile": "playwright test --project='Mobile Chrome' --project='Mobile Safari'",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:auth": "playwright test tests/auth/",
+    "report": "allure generate reports/allure-results -o reports/allure-report --clean",
+    "report:open": "allure open reports/allure-report",
+    "report:serve": "allure serve reports/allure-results",
+    "clean": "rimraf reports test-results playwright-report .auth",
+    "pretest": "npm run clean"
+  },
+  "keywords": ["playwright", "automation", "testing", "page-object-model", "allure-reporting"],
+  "author": "QA Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/mcp": "^0.0.75",
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^25.9.1",
+    "allure-playwright": "^2.13.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "nodemailer": "^6.9.13",
+    "rimraf": "^6.0.1"
+  }
+}
